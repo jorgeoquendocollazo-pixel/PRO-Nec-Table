@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEC Table 310.16 - Ampacities of Insulated Conductors</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(56, 189, 248, 0.05) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(168, 85, 247, 0.05) 0px, transparent 50%);
+        }
+        
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+        }
+        
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .table-container::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        
+        .table-container::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 4px;
+        }
+        
+        .cell-hover:hover {
+            background: rgba(56, 189, 248, 0.1);
+            transform: scale(1.05);
+            transition: all 0.2s ease;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .temp-header {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+        }
+        
+        .copper-section {
+            background: rgba(251, 146, 60, 0.05);
+            border-left: 3px solid rgba(251, 146, 60, 0.5);
+        }
+        
+        .aluminum-section {
+            background: rgba(148, 163, 184, 0.05);
+            border-left: 3px solid rgba(148, 163, 184, 0.5);
+        }
+        
+        .size-cell {
+            background: rgba(15, 23, 42, 0.8);
+            font-weight: 600;
+        }
+        
+        .highlight-max {
+            color: #4ade80;
+            font-weight: 600;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.3);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-200 p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <div class="glass-panel rounded-2xl p-6 md:p-8 animate-in">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent mb-2">
+                        NEC Table 310.16
+                    </h1>
+                    <p class="text-slate-400 text-lg">Ampacities of Insulated Conductors Rated 0-2000 Volts</p>
+                    <p class="text-sm text-slate-500 mt-1">Temperature Rating of Conductor • 60°C to 90°C</p>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button onclick="toggleView('copper')" id="btn-copper" class="px-4 py-2 rounded-lg bg-orange-500/20 text-orange-400 border border-orange-500/30 hover:bg-orange-500/30 transition-all font-medium text-sm">
+                        Copper Only
+                    </button>
+                    <button onclick="toggleView('aluminum')" id="btn-aluminum" class="px-4 py-2 rounded-lg bg-slate-600/20 text-slate-400 border border-slate-600/30 hover:bg-slate-600/30 transition-all font-medium text-sm">
+                        Aluminum Only
+                    </button>
+                    <button onclick="toggleView('all')" id="btn-all" class="px-4 py-2 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 hover:bg-cyan-500/30 transition-all font-medium text-sm">
+                        Show All
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Search -->
+            <div class="mt-6 flex gap-4">
+                <div class="relative flex-1 max-w-md">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search AWG size (e.g., '12', '1/0', '500')..." 
+                           class="search-input w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-slate-200 placeholder-slate-500 transition-all">
+                </div>
+                <div class="text-sm text-slate-500 flex items-center">
+                    <span class="w-2 h-2 rounded-full bg-green-400 mr-2 animate-pulse"></span>
+                    <span id="rowCount">Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="glass-panel rounded-2xl p-1 overflow-hidden animate-in" style="animation-delay: 0.1s">
+            <div class="table-container">
+                <table class="w-full text-sm border-collapse" id="ampacityTable">
+                    <thead>
+                        <tr class="text-xs uppercase tracking-wider text-slate-400">
+                            <th rowspan="3" class="p-4 text-left font-semibold border-b border-slate-700 bg-slate-800/50 sticky left-0 z-20 min-w-[100px]">
+                                Size<br>AWG or<br>kcmil
+                            </th>
+                            
+                            <!-- Copper Header -->
+                            <th colspan="6" class="p-4 text-center font-bold text-orange-400 border-b border-orange-500/30 bg-orange-500/10 copper-col">
+                                COPPER
+                            </th>
+                            
+                            <!-- Aluminum Header -->
+                            <th colspan="6" class="p-4 text-center font-bold text-slate-300 border-b border-slate-500/30 bg-slate-600/10 aluminum-col">
+                                ALUMINUM OR COPPER-CLAD ALUMINUM
+                            </th>
+                            
+                            <th rowspan="3" class="p-4 text-right font-semibold border-b border-slate-700 bg-slate-800/50 sticky right-0 z-20 min-w-[100px]">
+                                Size<br>AWG or<br>kcmil
+                            </th>
+                        </tr>
+                        
+                        <tr class="text-xs text-slate-500">
+                            <!-- Copper Temperatures -->
+                            <th colspan="2" class="p-3 text-center border-b border-slate-700/50 temp-header copper-col">60°C (140°F)</th>
+                            <th colspan="2" class="p-3 text-center border-b border-slate-700/50 temp-header copper-col">75°C (167°F)</th>
+                            <th colspan="2" class="p-3 text-center border-b border-slate-700/50 temp-header copper-col">90°C (194°F)</th>
+                            
+                            <!-- Aluminum Temperatures -->
+                            <th colspan="2" class="p-3 text-center border-b border-slate-700/50 temp-header aluminum-col">60°C (140°F)</th>
+                            <th colspan="2" class="p-3 text-center border-b border-slate-700/50 temp-header aluminum-col">75°C (167°F)</th>
+                            <th colspan="2" class="p-3 text-center border-b border-slate-700/50 temp-header aluminum-col">90°C (194°F)</th>
+                        </tr>
+                        
+                        <tr class="text-xs text-slate-400 bg-slate-900/30">
+                            <!-- Copper Types -->
+                            <th class="p-2 text-center border-b border-slate-700 copper-col max-w-[120px] leading-tight">Types TW, UF</th>
+                            <th class="p-2 text-center border-b border-slate-700 copper-col max-w-[140px] leading-tight">Types RHW, THHW, THW, THWN, XHHW, USE, ZW</th>
+                            <th class="p-2 text-center border-b border-slate-700 copper-col max-w-[160px] leading-tight">Types TBS, SA, SIS, FEP, FEPB, MI, RHH, RHW-2, THHN, THHW, THW-2, THWN-2, USE-2, XHH, XHHW, XHHW-2, ZW-2</th>
+                            
+                            <!-- Aluminum Types -->
+                            <th class="p-2 text-center border-b border-slate-700 aluminum-col max-w-[120px] leading-tight">Types TW, UF</th>
+                            <th class="p-2 text-center border-b border-slate-700 aluminum-col max-w-[140px] leading-tight">Types RHW, THHW, THW, THWN, XHHW, USE</th>
+                            <th class="p-2 text-center border-b border-slate-700 aluminum-col max-w-[160px] leading-tight">Types TBS, SA, SIS, THHN, THHW, THW-2, THWN-2, RHH, RHW-2, USE-2, XHH, XHHW, XHHW-2, ZW-2</th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody id="tableBody" class="divide-y divide-slate-800">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="glass-panel rounded-xl p-6 animate-in" style="animation-delay: 0.2s">
+            <h3 class="text-lg font-semibold text-slate-300 mb-4">Temperature & Conductor Type Reference</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                <div class="space-y-2">
+                    <div class="flex items-center gap-3">
+                        <span class="w-3 h-3 rounded-full bg-orange-500/50"></span>
+                        <span class="text-slate-300 font-medium">Copper Conductors</span>
+                        <span class="text-slate-500">- Higher conductivity, smaller size</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="w-3 h-3 rounded-full bg-slate-400/50"></span>
+                        <span class="text-slate-300 font-medium">Aluminum Conductors</span>
+                        <span class="text-slate-500">- Lighter weight, cost effective</span>
+                    </div>
+                </div>
+                <div class="space-y-2 text-slate-400">
+                    <p><span class="text-cyan-400 font-mono">**</span> Indicates limited to specific applications per NEC</p>
+                    <p>Values shown are for not more than three current-carrying conductors in raceway, cable, or earth</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center text-slate-600 text-sm pb-8">
+            Based on National Electrical Code (NEC) Table 310.16 • For reference only - verify with current NEC edition
+        </div>
+    </div>
+
+    <script>
+        // Complete data from the NEC table
+        const tableData = [
+            { size: "18**", c60: "—", c75: "—", c90: "14", a60: "—", a75: "—", a90: "—" },
+            { size: "16**", c60: "—", c75: "—", c90: "18", a60: "—", a75: "—", a90: "—" },
+            { size: "14**", c60: "15", c75: "20", c90: "25", a60: "—", a75: "—", a90: "—" },
+            { size: "12**", c60: "20", c75: "25", c90: "30", a60: "15", a75: "20", a90: "25" },
+            { size: "10**", c60: "30", c75: "35", c90: "40", a60: "25", a75: "30", a90: "35" },
+            { size: "8", c60: "40", c75: "50", c90: "55", a60: "35", a75: "40", a90: "45" },
+            { size: "6", c60: "55", c75: "65", c90: "75", a60: "40", a75: "50", a90: "55" },
+            { size: "4", c60: "70", c75: "85", c90: "95", a60: "55", a75: "65", a90: "75" },
+            { size: "3", c60: "85", c75: "100", c90: "115", a60: "65", a75: "75", a90: "85" },
+            { size: "2", c60: "95", c75: "115", c90: "130", a60: "75", a75: "90", a90: "100" },
+            { size: "1", c60: "110", c75: "130", c90: "145", a60: "85", a75: "100", a90: "115" },
+            { size: "1/0", c60: "125", c75: "150", c90: "170", a60: "100", a75: "120", a90: "135" },
+            { size: "2/0", c60: "145", c75: "175", c90: "195", a60: "115", a75: "135", a90: "150" },
+            { size: "3/0", c60: "165", c75: "200", c90: "225", a60: "130", a75: "155", a90: "175" },
+            { size: "4/0", c60: "195", c75: "230", c90: "260", a60: "150", a75: "180", a90: "205" },
+            { size: "250", c60: "215", c75: "255", c90: "290", a60: "170", a75: "205", a90: "230" },
+            { size: "300", c60: "240", c75: "285", c90: "320", a60: "195", a75: "230", a90: "260" },
+            { size: "350", c60: "260", c75: "310", c90: "350", a60: "210", a75: "250", a90: "280" },
+            { size: "400", c60: "280", c75: "335", c90: "380", a60: "225", a75: "270", a90: "305" },
+            { size: "500", c60: "320", c75: "380", c90: "430", a60: "260", a75: "310", a90: "350" },
+            { size: "600", c60: "350", c75: "420", c90: "475", a60: "285", a75: "340", a90: "385" },
+            { size: "700", c60: "385", c75: "460", c90: "520", a60: "315", a75: "375", a90: "425" },
+            { size: "750", c60: "400", c75: "475", c90: "535", a60: "320", a75: "385", a90: "435" }
+        ];
+
+        let currentView = 'all';
+        let filteredData = [...tableData];
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            data.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-800/30 transition-colors group';
+                
+                // Helper to create cell
+                const createCell = (content, isSize = false, isCopper = true) => {
+                    const td = document.createElement('td');
+                    td.className = `p-3 text-center border-r border-slate-800/50 cell-hover cursor-pointer mono ${isSize ? 'size-cell text-cyan-400' : ''} ${isCopper ? 'copper-section' : 'aluminum-section'}`;
+                    
+                    if (content === '—') {
+                        td.innerHTML = '<span class="text-slate-600">—</span>';
+                    } else {
+                        td.textContent = content;
+                        // Highlight high values
+                        if (!isSize && parseInt(content) > 300) {
+                            td.classList.add('highlight-max');
+                        }
+                    }
+                    
+                    return td;
+                };
+
+                // Size (left)
+                tr.appendChild(createCell(row.size, true));
+                
+                // Copper values
+                if (currentView !== 'aluminum') {
+                    tr.appendChild(createCell(row.c60, false, true));
+                    tr.appendChild(createCell(row.c75, false, true));
+                    tr.appendChild(createCell(row.c90, false, true));
+                }
+                
+                // Aluminum values
+                if (currentView !== 'copper') {
+                    tr.appendChild(createCell(row.a60, false, false));
+                    tr.appendChild(createCell(row.a75, false, false));
+                    tr.appendChild(createCell(row.a90, false, false));
+                }
+                
+                // Size (right)
+                tr.appendChild(createCell(row.size, true));
+                
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('rowCount').textContent = `${data.length} sizes displayed`;
+        }
+
+        function toggleView(view) {
+            currentView = view;
+            
+            // Update buttons
+            ['copper', 'aluminum', 'all'].forEach(v => {
+                const btn = document.getElementById(`btn-${v}`);
+                if (v === view) {
+                    btn.classList.remove('opacity-50');
+                    btn.classList.add('ring-2', 'ring-offset-2', 'ring-offset-slate-900');
+                } else {
+                    btn.classList.add('opacity-50');
+                    btn.classList.remove('ring-2', 'ring-offset-2', 'ring-offset-slate-900');
+                }
+            });
+            
+            // Update table headers visibility
+            const copperCols = document.querySelectorAll('.copper-col');
+            const aluminumCols = document.querySelectorAll('.aluminum-col');
+            
+            copperCols.forEach(col => {
+                col.style.display = (view === 'aluminum') ? 'none' : '';
+            });
+            
+            aluminumCols.forEach(col => {
+                col.style.display = (view === 'copper') ? 'none' : '';
+            });
+            
+            renderTable(filteredData);
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const search = e.target.value.toLowerCase();
+            filteredData = tableData.filter(row => 
+                row.size.toLowerCase().includes(search)
+            );
+            renderTable(filteredData);
+        });
+
+        // Initialize
+        renderTable(tableData);
+        
+        // Add click-to-copy functionality
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('cell-hover') && e.target.textContent !== '—') {
+                navigator.clipboard.writeText(e.target.textContent);
+                
+                // Visual feedback
+                const original = e.target.textContent;
+                e.target.textContent = 'Copied!';
+                e.target.classList.add('text-cyan-400');
+                setTimeout(() => {
+                    e.target.textContent = original;
+                    e.target.classList.remove('text-cyan-400');
+                }, 800);
+            }
+        });
+    </script>
+</body>
+</html>
